@@ -1,1 +1,1125 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi người tôi từng gọi là "Thương"</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts hỗ trợ tiếng Việt đẹp -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                    },
+                    colors: {
+                        night: '#0f1117',
+                        twilight: '#161822',
+                        ivory: '#f5efe6',
+                        muted: '#a8a095',
+                        blush: '#f2a7b8',
+                        amberWarm: '#f5d7a3',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Nền tối ấm mang không khí điện ảnh chậm */
+        body {
+            background: linear-gradient(180deg, #0f1117 0%, #161822 50%, #0f1117 100%);
+            color: #f5efe6;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Canvas hạt bụi sáng / sao bay chậm */
+        #stardust-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Ánh sáng mờ dịu ở các góc */
+        .ambient-glow {
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(115px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.14;
+        }
+
+        /* Thẻ kính mờ tinh tế */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.032);
+            border: 1px solid rgba(245, 239, 230, 0.09);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        /* Hiệu ứng xuất hiện khi cuộn trang */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hiệu ứng khung ảnh Polaroid thước phim */
+        .film-frame {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.055), rgba(22, 24, 34, 0.85));
+            border: 1px solid rgba(245, 215, 163, 0.18);
+            box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        /* Đường viền lỗ phim (sprocket holes) tinh tế */
+        .film-strip-dots {
+            background-image: radial-gradient(circle, rgba(245, 215, 163, 0.18) 2px, transparent 2.5px);
+            background-size: 22px 10px;
+            background-repeat: repeat-x;
+        }
+
+        /* Bong bóng tin nhắn */
+        .msg-kiet {
+            background: linear-gradient(135deg, rgba(242, 167, 184, 0.18), rgba(245, 215, 163, 0.12));
+            border: 1px solid rgba(242, 167, 184, 0.32);
+            color: #f5efe6;
+        }
+
+        .msg-ngoc {
+            background: rgba(255, 255, 255, 0.075);
+            border: 1px solid rgba(245, 239, 230, 0.14);
+            color: #f5efe6;
+        }
+
+        .heart-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 9999px;
+            background: rgba(22, 24, 34, 0.95);
+            border: 1px solid rgba(242, 167, 184, 0.35);
+            font-size: 10px;
+            margin-top: -8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Hiệu ứng chuyển cảnh giữa các khung thước phim */
+        .scene-enter {
+            animation: sceneFadeIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes sceneFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Thẻ ký ức tương tác (lật / mở) */
+        .memory-card {
+            transition: transform 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, background-color 0.4s ease;
+        }
+
+        .memory-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(242, 167, 184, 0.38);
+            box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.55);
+        }
+
+        .memory-detail {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, opacity 0.5s ease, margin-top 0.5s ease;
+        }
+
+        .memory-card.active .memory-detail {
+            max-height: 220px;
+            opacity: 1;
+            margin-top: 1rem;
+        }
+
+        .memory-card.active {
+            border-color: rgba(245, 215, 163, 0.45);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Hiệu ứng vòng sáng khi gửi điều ước */
+        @keyframes wishPulse {
+            0% { transform: scale(0.6); opacity: 0.9; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+
+        .wish-ripple {
+            animation: wishPulse 1.6s ease-out forwards;
+        }
+
+        /* Hiệu ứng đom đóm bay lên khi nhấn nút điều ước */
+        @keyframes fireflyFloat {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, 0) scale(0.4);
+            }
+            20% {
+                opacity: 1;
+                transform: translate(-50%, -24px) scale(1.1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -190px) scale(0.25);
+            }
+        }
+
+        .firefly-wish {
+            position: fixed;
+            pointer-events: none;
+            z-index: 50;
+            border-radius: 9999px;
+            background: radial-gradient(circle, #fff8eb 0%, #f2a7b8 50%, transparent 100%);
+            animation: fireflyFloat 2.4s ease-out forwards;
+        }
+
+        /* Con trỏ nhấp nháy nhẹ ở cuối bức thư */
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .caret {
+            animation: blink 1.2s infinite;
+        }
+
+        /* Thanh cuộn tinh tế */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f1117;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(245, 215, 163, 0.25);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(242, 167, 184, 0.45);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blush/30 selection:text-ivory relative">
+
+    <!-- Nút tắt/mở âm thanh tối giản ở góc trên bên phải -->
+    <button id="audioPillBtn" type="button" aria-label="Bật hoặc tắt âm thanh nền" aria-pressed="false" class="fixed top-4 right-4 sm:top-6 sm:right-6 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-panel border border-ivory/15 text-[11px] text-ivory/80 hover:text-ivory hover:border-blush/40 transition-all duration-300 cursor-pointer">
+        <span id="audioDot" class="w-1.5 h-1.5 rounded-full bg-muted/60 transition-colors"></span>
+        <span id="audioPillLabel">Tắt nhạc</span>
+    </button>
+
+    <!-- Nền bụi sáng li ti -->
+    <canvas id="stardust-canvas"></canvas>
+
+    <!-- Ánh sáng nền điện ảnh -->
+    <div class="ambient-glow bg-blush w-72 h-72 sm:w-[26rem] sm:h-[26rem] -top-24 -left-24"></div>
+    <div class="ambient-glow bg-amberWarm w-80 h-80 sm:w-[30rem] sm:h-[30rem] bottom-10 -right-24"></div>
+
+    <!-- Nhạc nền tự phát lặp lại (có dự phòng Web Audio ambient nếu chưa gắn file) -->
+    <audio id="bgAudio" loop preload="auto"></audio>
+
+    <!-- Nội dung chính -->
+    <main class="relative z-10 flex flex-col items-center">
+
+        <!-- 1. MÀN HÌNH MỞ ĐẦU (HERO) -->
+        <section id="hero" class="min-h-screen w-full max-w-4xl px-6 flex flex-col items-center justify-center text-center relative">
+            <!-- Huy hiệu cột mốc 28/04 — 17/08 (2026) -->
+            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-amberWarm/30 bg-amberWarm/[0.06] text-amberWarm text-xs sm:text-[13px] tracking-[0.22em] uppercase mb-6 shadow-[0_0_24px_rgba(245,215,163,0.12)] reveal visible">
+                <span class="w-1.5 h-1.5 rounded-full bg-blush animate-pulse"></span>
+                <span>28/04 — 17/08 (2026)</span>
+            </div>
+
+            <p class="text-xs sm:text-sm tracking-[0.28em] uppercase text-muted/90 mb-5 reveal visible" style="transition-delay: 80ms;">
+                Một góc nhỏ giữ lại ký ức...
+            </p>
+
+            <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-normal leading-tight text-ivory mb-6 reveal visible" style="transition-delay: 160ms;">
+                Gửi người tôi từng gọi là<br>
+                <span class="italic text-blush">"Thương"</span>
+            </h1>
+
+            <p class="text-sm sm:text-base text-muted max-w-lg font-light leading-relaxed mb-12 reveal visible" style="transition-delay: 280ms;">
+                Như một thước phim cũ được chiếu chậm lại vào một đêm yên ắng — không níu kéo, chỉ trân trọng những điều đẹp đẽ đã từng đi qua.
+            </p>
+
+            <button id="openFilmBtn" class="group relative inline-flex items-center gap-3 px-8 py-4 rounded-full glass-panel text-ivory text-sm tracking-wide hover:border-blush/50 hover:bg-blush/10 transition-all duration-500 shadow-[0_0_30px_rgba(242,167,184,0.1)] hover:shadow-[0_0_38px_rgba(242,167,184,0.22)] cursor-pointer reveal visible" style="transition-delay: 420ms;">
+                <span>Bắt đầu hành trình</span>
+                <svg class="w-4 h-4 text-blush transition-transform duration-500 group-hover:translate-y-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+            </button>
+
+            <div class="absolute bottom-8 text-[11px] tracking-[0.28em] text-muted/55 uppercase">
+                28/04 &bull; 08/05 &bull; 23/05 &bull; 17/08 (2026)
+            </div>
+        </section>
+
+        <!-- 2. CỘT MỐC MỞ ĐẦU 08/05 — 21:40 -->
+        <section id="milestone" class="w-full max-w-3xl px-6 py-24 sm:py-32">
+            <div class="text-center mb-12 reveal">
+                <span class="text-xs tracking-[0.25em] uppercase text-amberWarm/85">Khung cảnh mở đầu &bull; 28/04 — 17/08 (2026)</span>
+                <h2 class="font-serif text-2xl sm:text-4xl text-ivory mt-3">08/05 — 21:40</h2>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-md mx-auto shadow-2xl reveal">
+                <div class="flex items-center justify-between pb-4 mb-6 border-b border-ivory/10">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-blush/20 border border-blush/35 flex items-center justify-center font-serif italic text-blush text-sm">
+                            T
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-ivory">Thối</p>
+                            <p class="text-[11px] text-muted">Tin nhắn đầu tiên</p>
+                        </div>
+                    </div>
+                    <span class="text-[11px] text-muted/70 font-mono">21:40</span>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex flex-col items-start">
+                        <div class="px-4 py-2.5 rounded-2xl rounded-tl-sm msg-ngoc text-sm sm:text-base">
+                            Hellooo
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-start">
+                        <div class="px-4 py-2.5 rounded-2xl rounded-tl-sm msg-ngoc text-sm sm:text-base">
+                            Em không biết nói gì anh ạ...
+                        </div>
+                        <span class="text-[10px] text-muted/60 mt-1.5 ml-1">Đã lưu giữ &bull; 08/05</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-center text-sm sm:text-base text-muted font-serif italic mt-10 reveal">
+                "Hồi đó mọi thứ bắt đầu nhỏ xíu và nhẹ tênh như vậy..."
+            </p>
+        </section>
+
+        <!-- 3. MỤC: LỜI TỎ TÌNH ĐẦU TIÊN — 23 THÁNG 5 (19:37 - 20:04) -->
+        <section id="confession-film" class="w-full max-w-4xl px-4 sm:px-6 py-24 sm:py-32">
+            <div class="text-center mb-10 reveal">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amberWarm/25 bg-amberWarm/5 text-amberWarm text-xs tracking-[0.22em] uppercase mb-4">
+                    <span>Thước phim chậm</span>
+                    <span class="w-1 h-1 rounded-full bg-amberWarm"></span>
+                    <span>23/05 &bull; 19:37 - 20:04</span>
+                </div>
+
+                <h2 class="font-serif text-3xl sm:text-5xl text-ivory font-normal">
+                    My first declaration of love
+                </h2>
+
+                <!-- Câu dẫn chính xác theo yêu cầu -->
+                <p class="font-serif italic text-base sm:text-xl text-blush/95 max-w-2xl mx-auto mt-6 leading-relaxed px-2">
+                     thấy gì chưaa, đây là những hình ảnh mà tui đã dành hết bao nhiêu tình cảm nói hết ra cho bà đoáaa =)) 
+                </p>
+            </div>
+
+            <!-- Thanh chuyển chế độ xem: Thước phim chậm (Slide 6 khung) / Xem toàn bộ -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-8 reveal">
+                <button id="modeSlideBtn" onclick="setConfessionMode('slide')" class="px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all duration-300 border border-blush/50 bg-blush/15 text-ivory cursor-pointer">
+                    Xem thước phim (6 khung cảnh)
+                </button>
+                <button id="modeAllBtn" onclick="setConfessionMode('all')" class="px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all duration-300 border border-ivory/15 bg-white/[0.03] text-muted hover:text-ivory cursor-pointer">
+                    Xem toàn bộ cuộc trò chuyện
+                </button>
+            </div>
+
+            <!-- CHẾ ĐỘ 1: SLIDE THƯỚC PHIM CHẬM (6 KHUNG CẢNH) -->
+            <div id="slideView" class="reveal">
+                <div class="film-frame rounded-3xl overflow-hidden max-w-2xl mx-auto">
+                    <!-- Dải lỗ phim trên cùng -->
+                    <div class="h-3.5 bg-black/30 film-strip-dots border-b border-ivory/5"></div>
+
+                    <!-- Thanh tiêu đề mô phỏng đoạn chat -->
+                    <div class="px-5 sm:px-7 py-4 border-b border-ivory/10 flex items-center justify-between bg-white/[0.015]">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-blush/35 to-amberWarm/25 border border-blush/35 flex items-center justify-center font-serif italic text-ivory text-sm">
+                                N
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-ivory flex items-center gap-1.5">
+                                    <span>ebe húii</span>
+                                    <span class="text-[11px] text-amberWarm/90">🔥 95</span>
+                                </p>
+                                <p id="sceneSubtitle" class="text-[11px] text-muted">23 tháng 5, 7:37 CH &bull; Khung 1/6</p>
+                            </div>
+                        </div>
+                        <span id="sceneTimeBadge" class="text-[11px] font-mono text-amberWarm/85 px-2.5 py-1 rounded-full bg-amberWarm/10 border border-amberWarm/20">
+                            19:37
+                        </span>
+                    </div>
+
+                    <!-- Nội dung từng khung cảnh thước phim -->
+                    <div id="sceneStage" class="p-5 sm:p-8 min-h-[340px] flex flex-col justify-center space-y-3.5">
+                        <!-- Sẽ được render động bằng JS -->
+                    </div>
+
+                    <!-- Thanh điều khiển thước phim (Trước / Tự động chạy / Tiếp) -->
+                    <div class="px-5 sm:px-7 py-4 border-t border-ivory/10 bg-black/20 flex flex-wrap items-center justify-between gap-3">
+                        <button id="prevSceneBtn" onclick="changeScene(-1)" class="px-4 py-2 rounded-full border border-ivory/15 text-xs sm:text-sm text-ivory/85 hover:text-ivory hover:border-blush/40 hover:bg-blush/10 transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed">
+                            ← Trước
+                        </button>
+
+                        <button id="autoPlayBtn" onclick="toggleAutoPlay()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-amberWarm/35 bg-amberWarm/10 text-amberWarm text-xs sm:text-sm hover:bg-amberWarm/20 transition cursor-pointer">
+                            <span id="autoPlayIcon">▶</span>
+                            <span id="autoPlayLabel">Tự động chạy</span>
+                        </button>
+
+                        <button id="nextSceneBtn" onclick="changeScene(1)" class="px-4 py-2 rounded-full border border-ivory/15 text-xs sm:text-sm text-ivory/85 hover:text-ivory hover:border-blush/40 hover:bg-blush/10 transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed">
+                            Tiếp →
+                        </button>
+                    </div>
+
+                    <!-- Thanh chấm chỉ tiến độ 6 khung cảnh -->
+                    <div id="sceneDots" class="pb-4 pt-1 bg-black/20 flex items-center justify-center gap-2">
+                        <!-- Render bằng JS -->
+                    </div>
+
+                    <!-- Dải lỗ phim dưới cùng -->
+                    <div class="h-3.5 bg-black/30 film-strip-dots border-t border-ivory/5"></div>
+                </div>
+            </div>
+
+            <!-- CHẾ ĐỘ 2: XEM TOÀN BỘ CUỘC TRÒ CHUYỆN -->
+            <div id="allView" class="hidden max-w-2xl mx-auto space-y-8">
+                <!-- Sẽ được render toàn bộ 4 đoạn tin nhắn theo trình tự -->
+            </div>
+        </section>
+
+        <!-- 4. NHỮNG MẢNH KÝ ỨC (THẺ TƯƠNG TÁC) -->
+        <section id="memories" class="w-full max-w-4xl px-6 py-20 sm:py-28">
+            <div class="text-center mb-14 reveal">
+                <span class="text-xs tracking-[0.25em] uppercase text-amberWarm/85">Góc lưu niệm</span>
+                <h2 class="font-serif text-2xl sm:text-4xl text-ivory mt-3">Những mảnh ký ức</h2>
+                <p class="text-xs sm:text-sm text-muted mt-3">Chạm vào từng thẻ để mở lại một đoạn ghi chú nhỏ</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Thẻ 1 -->
+                <div class="memory-card glass-panel rounded-2xl p-6 cursor-pointer reveal" onclick="toggleMemory(this)">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-mono text-amberWarm/90">01 &bull; 08/05</span>
+                        <span class="text-blush/80 text-sm toggle-icon">+</span>
+                    </div>
+                    <h3 class="font-serif text-lg sm:text-xl text-ivory mb-2">Ngày đầu tiên</h3>
+                    <p class="text-xs text-muted leading-relaxed">
+                        Tiếng "Hellooo" ngọng nghịu lúc 9h40 tối.
+                    </p>
+                    <div class="memory-detail border-t border-ivory/10 pt-3">
+                        <p class="text-xs sm:text-sm text-ivory/85 font-light leading-relaxed italic">
+                            Không ai nghĩ một câu chào nhỏ xíu như thế lại mở ra cả một đoạn ký ức đáng nhớ đến vậy.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Thẻ 2 -->
+                <div class="memory-card glass-panel rounded-2xl p-6 cursor-pointer reveal" style="transition-delay: 120ms;" onclick="toggleMemory(this)">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-mono text-amberWarm/90">02 &bull; 23/05</span>
+                        <span class="text-blush/80 text-sm toggle-icon">+</span>
+                    </div>
+                    <h3 class="font-serif text-lg sm:text-xl text-ivory mb-2">Lời tỏ tình chân thành</h3>
+                    <p class="text-xs text-muted leading-relaxed">
+                        Cả buổi tối nói hết lòng mình và nhận lại câu "Ngoc đý / Ngại the".
+                    </p>
+                    <div class="memory-detail border-t border-ivory/10 pt-3">
+                        <p class="text-xs sm:text-sm text-ivory/85 font-light leading-relaxed italic">
+                            Lần đầu tiên bon lấy hết can đảm nói ra tình cảm của mình, và cũng là lúc thấy lòng yên bình nhất.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Thẻ 3 -->
+                <div class="memory-card glass-panel rounded-2xl p-6 cursor-pointer reveal" style="transition-delay: 240ms;" onclick="toggleMemory(this)">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-mono text-amberWarm/90">03 &bull; 17/08 (2026)</span>
+                        <span class="text-blush/80 text-sm toggle-icon">+</span>
+                    </div>
+                    <h3 class="font-serif text-lg sm:text-xl text-ivory mb-2">Khoảng lặng hiện tại</h3>
+                    <p class="text-xs text-muted leading-relaxed">
+                        Học cách trân trọng và giữ lại điều đẹp nhất ở yên đúng vị trí của nó.
+                    </p>
+                    <div class="memory-detail border-t border-ivory/10 pt-3">
+                        <p class="text-xs sm:text-sm text-ivory/85 font-light leading-relaxed italic">
+                            Im lặng không phải để quên đi, mà là cách dịu dàng nhất để giữ trọn sự bình yên cho cả hai người.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. BỨC THƯ "Gửi người tôi từng gọi là 'Thương'.txt" -->
+        <section class="w-full max-w-3xl px-6 py-20 sm:py-28">
+            <div class="glass-panel rounded-3xl p-7 sm:p-12 md:p-14 relative overflow-hidden reveal shadow-2xl">
+                <div class="flex items-center justify-between pb-5 mb-8 border-b border-ivory/10">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blush/70"></span>
+                        <span class="text-xs sm:text-sm font-mono text-ivory/85 tracking-wide">Gửi người tôi từng gọi là 'Thương'.txt</span>
+                    </div>
+                    <span class="text-[11px] text-muted hidden sm:inline">Bản nháp &bull; Không vội gửi</span>
+                </div>
+
+                <div class="font-serif text-base sm:text-lg text-ivory/90 leading-loose space-y-6 font-normal">
+                    <p>
+                        Lục lọi lại đống ảnh cũ trong máy, tự nhiên thấy lòng chùng xuống lạ kỳ. Đập mắt vào là tấm chụp màn hình đoạn chat 8/5 năm nay, lúc 9h40 tối. Nhớ gớm cái khoảnh khắc lẽn lẽn ngày đầu, chính em là người chủ động bắn ra tiếng <span class="text-blush italic">"Hellooo"</span> trước, rồi mấy câu ngọng nghịu <span class="text-blush italic">"Em không biết nói gì anh ạ"</span>.
+                    </p>
+                    <p>
+                        Và cả buổi tối 23/5 hôm đó nữa — lúc Bon lấy hết dũng khí nói ra hết những gì giữ trong lòng. Không giận gì đâu, Bon chỉ thấy....hơi chạnh lòng một chút...vì thời gian trôi nhanh quá, những gì từng rất thật thì giờ lại hóa thành kỷ niệm. Thôi thì...cứ để những dòng tin nhắn ấy ở yên trong đó như một đoạn phim đẹp đã từng chiếu. Thối sống tốt và luôn bình yên nhé, còn Bon...sẽ học cách bước tiếp nhẹ nhàng thôi.
+                    </p>
+                    <p class="italic text-blush/95 text-lg sm:text-xl pt-1">
+                        mong là một ngày nào đó, chúng ta sẽ gặp lại, và chúng ta nói chuyện với nhau bình thường.<span class="caret text-amberWarm ml-1">|</span>
+                    </p>
+                    </p>
+                    trân trọng em.
+                    </p>
+                    </p>
+                    Vũ Bích Ngọc - Thối
+                </div>
+
+                <div class="mt-10 pt-6 border-t border-ivory/10 flex justify-end">
+                    <p class="font-serif italic text-sm text-amberWarm/90">— Võ Tuấn Kiệt - Bon -</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. LỜI KẾT & NÚT GỬI ĐIỀU ƯỚC BÌNH YÊN -->
+        <footer class="w-full max-w-3xl px-6 pt-12 pb-28 text-center flex flex-col items-center">
+            <div class="w-14 h-px bg-ivory/15 mb-8 reveal"></div>
+
+            <p class="text-xs tracking-[0.26em] uppercase text-amberWarm/85 mb-3 reveal">
+                28/04 — 17/08 (2026)
+            </p>
+
+            <p class="font-serif text-xl sm:text-3xl text-blush/95 italic mb-3 reveal">
+                mong là một ngày nào đó, chúng ta sẽ gặp lại
+            </p>
+
+            <p class="font-serif text-base sm:text-xl text-ivory/90 mb-8 reveal">
+                Mong bé luôn bình yên — từ Bon.
+            </p>
+
+            <div class="relative inline-flex flex-col items-center reveal">
+                <div id="rippleContainer" class="absolute inset-0 flex items-center justify-center pointer-events-none"></div>
+                <button id="wishBtn" class="relative px-7 py-3.5 rounded-full glass-panel text-xs sm:text-sm text-ivory/90 hover:text-ivory hover:border-amberWarm/50 hover:bg-amberWarm/10 transition-all duration-500 cursor-pointer flex items-center gap-2.5">
+                    <svg class="w-4 h-4 text-amberWarm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05L5.636 5.636m12.728 0l-1.414 1.414M7.05 16.95l-1.414 1.414"></path>
+                    </svg>
+                    <span>thương tui thì bấm đi</span>
+                </button>
+            </div>
+
+            <p id="wishToast" class="mt-6 text-xs sm:text-sm font-serif italic text-blush opacity-0 translate-y-2 transition-all duration-700 pointer-events-none">
+                iu dữ troài =))) (≧▽≦)
+            </p>
+        </footer>
+
+    </main>
+
+    <script>
+        /* =========================================================
+           1. NHẠC NỀN TỰ PHÁT (<audio id="bgAudio"> + WEB AUDIO FALLBACK)
+           ========================================================= */
+        const bgAudio = document.getElementById("bgAudio");
+        const audioPillBtn = document.getElementById("audioPillBtn");
+        const audioPillLabel = document.getElementById("audioPillLabel");
+        const audioDot = document.getElementById("audioDot");
+
+        let audioCtx = null;
+        let ambientMasterGain = null;
+        let ambientNodes = [];
+        let isMuted = false;
+        let isAudioActive = false;
+        let hasExternalAudio = false;
+        let unlockListenersAttached = false;
+
+        function syncAudioPill() {
+            const playing = isAudioActive && !isMuted;
+            audioPillBtn.setAttribute("aria-pressed", String(playing));
+            audioPillLabel.textContent = playing ? "Tắt nhạc" : "Bật nhạc";
+            audioDot.className = playing
+                ? "w-1.5 h-1.5 rounded-full bg-blush shadow-[0_0_8px_#f2a7b8] transition-colors"
+                : "w-1.5 h-1.5 rounded-full bg-muted/60 transition-colors";
+        }
+
+        function startWebAmbient() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return false;
+
+            if (!audioCtx) {
+                audioCtx = new AudioContextClass();
+                ambientMasterGain = audioCtx.createGain();
+                ambientMasterGain.gain.value = 0.0001;
+                ambientMasterGain.connect(audioCtx.destination);
+
+                // Hợp âm đệm ấm áp, trầm lắng (Fmaj7 / Cmaj7 nhẹ)
+                const freqs = [174.61, 220.0, 261.63, 329.63];
+                freqs.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const filter = audioCtx.createBiquadFilter();
+                    const voiceGain = audioCtx.createGain();
+
+                    osc.type = i % 2 === 0 ? "sine" : "triangle";
+                    osc.frequency.value = freq;
+                    osc.detune.value = (i - 1.5) * 4;
+
+                    filter.type = "lowpass";
+                    filter.frequency.value = 520;
+
+                    voiceGain.gain.value = 0.035 / (i * 0.35 + 1);
+
+                    osc.connect(filter);
+                    filter.connect(voiceGain);
+                    voiceGain.connect(ambientMasterGain);
+                    osc.start();
+                    ambientNodes.push(osc);
+                });
+            }
+
+            if (audioCtx.state === "suspended") {
+                audioCtx.resume().catch(() => {});
+            }
+
+            const now = audioCtx.currentTime;
+            ambientMasterGain.gain.cancelScheduledValues(now);
+            ambientMasterGain.gain.setTargetAtTime(isMuted ? 0.0001 : 0.45, now, 0.6);
+            isAudioActive = true;
+            syncAudioPill();
+            return true;
+        }
+
+        function setAmbientGain(muted) {
+            if (audioCtx && ambientMasterGain) {
+                const now = audioCtx.currentTime;
+                ambientMasterGain.gain.cancelScheduledValues(now);
+                ambientMasterGain.gain.setTargetAtTime(muted ? 0.0001 : 0.45, now, 0.25);
+            }
+        }
+
+        async function startBackgroundAudio() {
+            if (isMuted) return;
+
+            if (hasExternalAudio && bgAudio.src) {
+                bgAudio.muted = false;
+                bgAudio.volume = 0.45;
+                try {
+                    await bgAudio.play();
+                    isAudioActive = true;
+                    syncAudioPill();
+                    return;
+                } catch (_) {
+                    // Nếu file ngoài chưa sẵn sàng hoặc bị chặn, chuyển sang ambient dịu nhẹ
+                }
+            }
+
+            startWebAmbient();
+        }
+
+        function detachUnlockListeners() {
+            if (!unlockListenersAttached) return;
+            document.removeEventListener("pointerdown", handleFirstInteraction);
+            document.removeEventListener("scroll", handleFirstInteraction);
+            document.removeEventListener("keydown", handleFirstInteraction);
+            unlockListenersAttached = false;
+        }
+
+        function handleFirstInteraction() {
+            startBackgroundAudio();
+            detachUnlockListeners();
+        }
+
+        audioPillBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            detachUnlockListeners();
+
+            if (!isAudioActive) {
+                isMuted = false;
+                startBackgroundAudio();
+                return;
+            }
+
+            isMuted = !isMuted;
+            if (hasExternalAudio && bgAudio.src) {
+                bgAudio.muted = isMuted;
+                if (!isMuted && bgAudio.paused) {
+                    bgAudio.play().catch(() => {});
+                }
+            }
+            setAmbientGain(isMuted);
+            syncAudioPill();
+        });
+
+        bgAudio.addEventListener("error", () => {
+            hasExternalAudio = false;
+        });
+
+        /* =========================================================
+           2. DỮ LIỆU 6 KHUNG CẢNH TỎ TÌNH NGÀY 23/05 (19:37 - 20:04)
+           ========================================================= */
+        const confessionScenes = [
+            {
+                time: "19:37",
+                label: "23 tháng 5, 7:37 CH • Khung 1/6",
+                caption: "Mở lời nhẹ nhàng, không khí chiu chiu...",
+                messages: [
+                    { sender: "kiet", text: "nay Kiệt muốn không khí nó chill chill miếng", heart: true },
+                    { sender: "kiet", text: "chắc Ngọc không biết đâu, nhưng từ bữa Ngọc chủ động hỏi Kiệt “ăn gì chưa”", heart: true },
+                    { sender: "kiet", text: "là Kiệt bắt đầu để ý Ngọc nhiều hơn rồi 😭", heart: true },
+                    { sender: "kiet", text: "Một câu bình thường thôi mà Kiệt nhớ hoài luôn á.", heart: true },
+                    { sender: "kiet", text: "càng nói chuyện, Kiệt càng thấy vui mỗi lần thấy tin nhắn của Ngọc hiện lên", heart: true }
+                ]
+            },
+            {
+                time: "19:38",
+                label: "23 tháng 5, 7:38 CH • Khung 2/6",
+                caption: "Lần đầu tiên thích một người nhiều tới vậy.",
+                messages: [
+                    { sender: "kiet", text: "càng nói chuyện, Kiệt càng thấy vui mỗi lần thấy tin nhắn của Ngọc hiện lên", heart: true },
+                    { sender: "kiet", text: "Kiệt cũng không biết phải nói sao cho hay nữa", heart: true },
+                    { sender: "kiet", text: "tại đây là lần đầu Kiệt thích một người nhiều tới vậy.", heart: true }
+                ]
+            },
+            {
+                time: "20:04",
+                label: "23 tháng 5, 8:04 CH • Khung 3/6",
+                caption: "ăn cơm xong rồi mới trả lời, đồ ngốc =))...",
+                messages: [
+                    { sender: "ngoc", text: "Sory ngoc ms ăn cơm xong=))", heart: true },
+                    {
+                        sender: "ngoc",
+                        replyTo: "tại đây là lần đầu Kiệt thích một người nhiều tới vậy.",
+                        text: "Lần đầu có ng nói như này vs ngoc",
+                        heart: false
+                    },
+                    { sender: "ngoc", text: "Ngoc vuii lắm", heart: true },
+                    { sender: "ngoc", text: "Cảm ơn kiet đã đến và trân trọng ngoc", heart: true }
+                ]
+            },
+            {
+                time: "20:04",
+                label: "23 tháng 5, 8:04 CH • Khung 4/6",
+                caption: "Những lời chân thành nhất từ cô bé nhỏ của tui.",
+                messages: [
+                    {
+                        sender: "ngoc",
+                        text: "Lần đầu tiên lại có ng coi trọng ngoc đến vậy. Từ trc tới nay ngoc chỉ tiếp xúc vs bọn khốn nạn đây là lần đầu ngoc thấy một ng đáng yeu như kiet. Ngoc thích kiet lắm, ở bên kiet ngoc thấy yên bình đến lạ, kiet thật đặc biệt",
+                        heart: true
+                    },
+                    { sender: "ngoc", text: "Trc h bọn ctrai đối xử vs t như cứt có kiệt là cute nhất thoii", heart: true },
+                    { sender: "ngoc", text: "Ngoc thuong kiet lắm", heart: true },
+                    { sender: "ngoc", text: "Lời lẽ của ngoc tuy ko hay nhưng đây là lời nói chân thành của ngoc dành cho kiet", heart: true }
+                ]
+            },
+            {
+                time: "20:05",
+                label: "23 tháng 5, 8:05 CH • Khung 5/6",
+                caption: "Đọc xong đứng hình và muốn thương nhiều hơn nữaa, đáng iu quá đi hà(●'◡'●)",
+                messages: [
+                    { sender: "kiet", text: "Đọc mấy dòng này xong Kiệt đứng hình luôn rồi 😭", heart: false },
+                    { sender: "kiet", text: "Kiệt không biết diễn tả sao nữa", heart: false },
+                    { sender: "kiet", text: "Nhưng đọc từng dòng của Ngọc xong, Kiệt chỉ muốn thương Ngọc nhiều hơn nữa thôi.", heart: true },
+                    {
+                        sender: "kiet",
+                        text: "Có thể Kiệt không hoàn hảo, nhưng Kiệt sẽ cố để Ngọc luôn cảm thấy được yêu thương, được coi trọng và yên bình khi ở cạnh Kiệt",
+                        heart: true
+                    },
+                    {
+                        sender: "kiet",
+                        text: "Để lần này, Ngọc sẽ được yêu thương lâu hơn một chút và nhiều hơn những gì Ngọc từng nhận được",
+                        heart: true
+                    }
+                ]
+            },
+            {
+                time: "20:06",
+                label: "23 tháng 5, 8:06 CH • Khung 6/6",
+                caption: "trời ơi!!! tim tui lúc đó thình thịch dữ lắmm✪ ω ✪",
+                messages: [
+                    {
+                        sender: "kiet",
+                        text: "Kiệt biết mình quen nhau chưa quá lâu, nhưng càng nói chuyện Kiệt càng chắc một điều là Kiệt thật sự thương Ngọc",
+                        heart: true
+                    },
+                    {
+                        sender: "kiet",
+                        text: "Kiệt muốn được quan tâm Ngọc nhiều hơn, muốn là người làm Ngọc cười mỗi ngày, muốn sau này nhắc tới Kiệt là Ngọc thấy yên bình nữa.",
+                        heart: true
+                    },
+                    { sender: "kiet", text: "nên..", heart: false },
+                    { sender: "kiet", text: "Ngọc làm ny Kiệt dc k aa", heart: true },
+                    { sender: "ngoc", text: "Ngoc đý", heart: true },
+                    { sender: "ngoc", text: "Ngại the", heart: true }
+                ]
+            }
+        ];
+
+        const fullConversationGroups = [
+            {
+                header: "23 tháng 5, 7:37 CH • Kiệt mở lời",
+                messages: [
+                    { sender: "kiet", text: "nay Kiệt muốn không khí nó chill chill miếng", heart: true },
+                    { sender: "kiet", text: "chắc Ngọc không biết đâu, nhưng từ bữa Ngọc chủ động hỏi Kiệt “ăn gì chưa”", heart: true },
+                    { sender: "kiet", text: "là Kiệt bắt đầu để ý Ngọc nhiều hơn rồi 😭", heart: true },
+                    { sender: "kiet", text: "Một câu bình thường thôi mà Kiệt nhớ hoài luôn á.", heart: true },
+                    { sender: "kiet", text: "càng nói chuyện, Kiệt càng thấy vui mỗi lần thấy tin nhắn của Ngọc hiện lên", heart: true },
+                    { sender: "kiet", text: "Kiệt cũng không biết phải nói sao cho hay nữa", heart: true },
+                    { sender: "kiet", text: "tại đây là lần đầu Kiệt thích một người nhiều tới vậy.", heart: true }
+                ]
+            },
+            {
+                header: "23 tháng 5, 8:04 CH • Ngọc trả lời",
+                messages: [
+                    { sender: "ngoc", text: "Sory ngoc ms ăn cơm xong=))", heart: true },
+                    { sender: "ngoc", replyTo: "tại đây là lần đầu Kiệt thích một người nhiều tới vậy.", text: "Lần đầu có ng nói như này vs ngoc", heart: false },
+                    { sender: "ngoc", text: "Ngoc vuii lắm", heart: true },
+                    { sender: "ngoc", text: "Cảm ơn kiet đã đến và trân trọng ngoc", heart: true },
+                    { sender: "ngoc", text: "Lần đầu tiên lại có ng coi trọng ngoc đến vậy. Từ trc tới nay ngoc chỉ tiếp xúc vs bọn khốn nạn đây là lần đầu ngoc thấy một ng đáng yeu như kiet. Ngoc thích kiet lắm, ở bên kiet ngoc thấy yên bình đến lạ, kiet thật đặc biệt", heart: true },
+                    { sender: "ngoc", text: "Trc h bọn ctrai đối xử vs t như cứt có kiệt là cute nhất thoii", heart: true },
+                    { sender: "ngoc", text: "Ngoc thuong kiet lắm", heart: true },
+                    { sender: "ngoc", text: "Lời lẽ của ngoc tuy ko hay nhưng đây là lời nói chân thành của ngoc dành cho kiet", heart: true }
+                ]
+            },
+            {
+                header: "Kiệt trả lời & tỏ tình",
+                messages: [
+                    { sender: "kiet", text: "Đọc mấy dòng này xong Kiệt đứng hình luôn rồi 😭", heart: false },
+                    { sender: "kiet", text: "Kiệt không biết diễn tả sao nữa", heart: false },
+                    { sender: "kiet", text: "Nhưng đọc từng dòng của Ngọc xong, Kiệt chỉ muốn thương Ngọc nhiều hơn nữa thôi.", heart: true },
+                    { sender: "kiet", text: "Có thể Kiệt không hoàn hảo, nhưng Kiệt sẽ cố để Ngọc luôn cảm thấy được yêu thương, được coi trọng và yên bình khi ở cạnh Kiệt", heart: true },
+                    { sender: "kiet", text: "Để lần này, Ngọc sẽ được yêu thương lâu hơn một chút và nhiều hơn những gì Ngọc từng nhận được", heart: true },
+                    { sender: "kiet", text: "Kiệt biết mình quen nhau chưa quá lâu, nhưng càng nói chuyện Kiệt càng chắc một điều là Kiệt thật sự thương Ngọc", heart: true },
+                    { sender: "kiet", text: "Kiệt muốn được quan tâm Ngọc nhiều hơn, muốn là người làm Ngọc cười mỗi ngày, muốn sau này nhắc tới Kiệt là Ngọc thấy yên bình nữa.", heart: true },
+                    { sender: "kiet", text: "nên..", heart: false },
+                    { sender: "kiet", text: "Ngọc làm ny Kiệt dc k aa", heart: true }
+                ]
+            },
+            {
+                header: "Ngọc đồng ý ❤️",
+                messages: [
+                    { sender: "ngoc", text: "Ngoc đý", heart: true },
+                    { sender: "ngoc", text: "Ngại the", heart: true }
+                ]
+            }
+        ];
+
+        let currentScene = 0;
+        let autoPlayTimer = null;
+
+        function buildMessageHTML(m) {
+            const isKiet = m.sender === "kiet";
+            const alignClass = isKiet ? "items-end" : "items-start";
+            const bubbleClass = isKiet
+                ? "msg-kiet rounded-2xl rounded-tr-sm"
+                : "msg-ngoc rounded-2xl rounded-tl-sm";
+            const heartAlign = isKiet ? "mr-2" : "ml-2";
+
+            const replyHTML = m.replyTo
+                ? `<div class="mb-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] border-l-2 border-blush/50 text-[11px] text-muted italic max-w-[92%]">
+                       Trả lời: ${m.replyTo}
+                   </div>`
+                : "";
+
+            const heartHTML = m.heart
+                ? `<span class="heart-badge ${heartAlign}">❤️</span>`
+                : "";
+
+            return `
+                <div class="flex flex-col ${alignClass} scene-enter">
+                    ${replyHTML}
+                    <div class="max-w-[88%] sm:max-w-[80%] px-4 py-2.5 text-sm sm:text-[15px] leading-relaxed ${bubbleClass} shadow-sm">
+                        ${m.text}
+                    </div>
+                    ${heartHTML}
+                </div>
+            `;
+        }
+
+        function renderScene(index) {
+            const scene = confessionScenes[index];
+            const stage = document.getElementById("sceneStage");
+            const subtitle = document.getElementById("sceneSubtitle");
+            const timeBadge = document.getElementById("sceneTimeBadge");
+            const prevBtn = document.getElementById("prevSceneBtn");
+            const nextBtn = document.getElementById("nextSceneBtn");
+            const dots = document.getElementById("sceneDots");
+
+            subtitle.textContent = scene.label;
+            timeBadge.textContent = scene.time;
+
+            stage.innerHTML =
+                `<p class="text-center text-xs font-serif italic text-amberWarm/80 mb-2">${scene.caption}</p>` +
+                scene.messages.map(buildMessageHTML).join("");
+
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === confessionScenes.length - 1;
+
+            dots.innerHTML = confessionScenes
+                .map((_, i) => {
+                    const active = i === index;
+                    return `<button onclick="goToScene(${i})" aria-label="Khung ${i + 1}" class="h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                        active ? "w-7 bg-blush" : "w-2 bg-ivory/25 hover:bg-ivory/50"
+                    }"></button>`;
+                })
+                .join("");
+        }
+
+        function changeScene(delta) {
+            const next = currentScene + delta;
+            if (next >= 0 && next < confessionScenes.length) {
+                currentScene = next;
+                renderScene(currentScene);
+            } else if (next >= confessionScenes.length && autoPlayTimer) {
+                stopAutoPlay();
+            }
+        }
+
+        function goToScene(i) {
+            currentScene = i;
+            renderScene(currentScene);
+        }
+
+        function toggleAutoPlay() {
+            if (autoPlayTimer) {
+                stopAutoPlay();
+            } else {
+                if (currentScene >= confessionScenes.length - 1) {
+                    currentScene = 0;
+                    renderScene(currentScene);
+                }
+                document.getElementById("autoPlayIcon").textContent = "❚❚";
+                document.getElementById("autoPlayLabel").textContent = "Đang chạy...";
+                autoPlayTimer = setInterval(() => {
+                    if (currentScene < confessionScenes.length - 1) {
+                        currentScene++;
+                        renderScene(currentScene);
+                    } else {
+                        stopAutoPlay();
+                    }
+                }, 4200);
+            }
+        }
+
+        function stopAutoPlay() {
+            clearInterval(autoPlayTimer);
+            autoPlayTimer = null;
+            document.getElementById("autoPlayIcon").textContent = "▶";
+            document.getElementById("autoPlayLabel").textContent = "Tự động chạy";
+        }
+
+        function renderAllView() {
+            const allView = document.getElementById("allView");
+            allView.innerHTML = fullConversationGroups
+                .map(
+                    group => `
+                    <div class="film-frame rounded-3xl p-5 sm:p-7 space-y-3.5">
+                        <div class="text-center pb-3 mb-2 border-b border-ivory/10">
+                            <span class="text-[11px] sm:text-xs tracking-[0.2em] uppercase text-amberWarm/85">${group.header}</span>
+                        </div>
+                        ${group.messages.map(buildMessageHTML).join("")}
+                    </div>
+                `
+                )
+                .join("");
+        }
+
+        function setConfessionMode(mode) {
+            const slideView = document.getElementById("slideView");
+            const allView = document.getElementById("allView");
+            const modeSlideBtn = document.getElementById("modeSlideBtn");
+            const modeAllBtn = document.getElementById("modeAllBtn");
+
+            if (mode === "slide") {
+                slideView.classList.remove("hidden");
+                allView.classList.add("hidden");
+                modeSlideBtn.className = "px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all duration-300 border border-blush/50 bg-blush/15 text-ivory cursor-pointer";
+                modeAllBtn.className = "px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all duration-300 border border-ivory/15 bg-white/[0.03] text-muted hover:text-ivory cursor-pointer";
+            } else {
+                stopAutoPlay();
+                slideView.classList.add("hidden");
+                allView.classList.remove("hidden");
+                modeAllBtn.className = "px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all duration-300 border border-blush/50 bg-blush/15 text-ivory cursor-pointer";
+                modeSlideBtn.className = "px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all duration-300 border border-ivory/15 bg-white/[0.03] text-muted hover:text-ivory cursor-pointer";
+            }
+        }
+
+        /* =========================================================
+           3. HIỆU ỨNG BỤI SÁNG / SAO BAY CHẬM TRÊN NỀN
+           ========================================================= */
+        const canvas = document.getElementById("stardust-canvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function createParticles() {
+            particles = [];
+            const count = Math.min(80, Math.floor((window.innerWidth * window.innerHeight) / 15500));
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.45 + 0.35,
+                    sy: Math.random() * 0.22 + 0.05,
+                    sx: (Math.random() - 0.5) * 0.12,
+                    alpha: Math.random() * 0.5 + 0.15,
+                    twinkle: Math.random() * 0.004 + 0.002,
+                    color: Math.random() > 0.38 ? "245, 239, 230" : Math.random() > 0.5 ? "242, 167, 184" : "245, 215, 163"
+                });
+            }
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const now = Date.now();
+            for (const p of particles) {
+                p.y -= p.sy;
+                p.x += p.sx;
+                const a = Math.max(0.08, Math.min(0.75, p.alpha + Math.sin(now * p.twinkle) * 0.15));
+
+                if (p.y < -6) {
+                    p.y = canvas.height + 6;
+                    p.x = Math.random() * canvas.width;
+                }
+                if (p.x < -6) p.x = canvas.width + 6;
+                if (p.x > canvas.width + 6) p.x = -6;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${p.color}, ${a})`;
+                ctx.fill();
+            }
+            requestAnimationFrame(animateStars);
+        }
+
+        window.addEventListener("resize", () => {
+            resizeCanvas();
+            createParticles();
+        });
+
+        /* =========================================================
+           4. CUỘN TRANG MƯỢT & HIỆU ỨNG HIỆN DẦN (SCROLL REVEAL)
+           ========================================================= */
+        const revealObserver = new IntersectionObserver(
+            entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+                    }
+                });
+            },
+            { threshold: 0.12 }
+        );
+
+        document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
+
+        // Nút "Bắt đầu hành trình" cuộn xuống & tự phát nhạc nền
+        document.getElementById("openFilmBtn").addEventListener("click", () => {
+            detachUnlockListeners();
+            document.getElementById("milestone").scrollIntoView({ behavior: "smooth", block: "start" });
+            isMuted = false;
+            startBackgroundAudio();
+        });
+
+        /* =========================================================
+           5. MỞ / ĐÓNG THẺ KÝ ỨC
+           ========================================================= */
+        function toggleMemory(card) {
+            const isActive = card.classList.contains("active");
+            document.querySelectorAll(".memory-card").forEach(c => {
+                c.classList.remove("active");
+                c.querySelector(".toggle-icon").textContent = "+";
+            });
+            if (!isActive) {
+                card.classList.add("active");
+                card.querySelector(".toggle-icon").textContent = "−";
+            }
+        }
+
+        /* =========================================================
+           6. NÚT GỬI ĐIỀU ƯỚC BÌNH YÊN + ĐOM ĐÓM BAY LÊN
+           ========================================================= */
+        document.getElementById("wishBtn").addEventListener("click", e => {
+            const toast = document.getElementById("wishToast");
+            const rippleContainer = document.getElementById("rippleContainer");
+
+            const ripple = document.createElement("div");
+            ripple.className = "w-24 h-24 rounded-full border border-blush/60 bg-blush/10 wish-ripple";
+            rippleContainer.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 1600);
+
+            toast.classList.remove("opacity-0", "translate-y-2");
+            toast.classList.add("opacity-100", "translate-y-0");
+
+            const rect = e.currentTarget.getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 10; i++) {
+                const f = document.createElement("span");
+                f.className = "firefly-wish";
+                const size = Math.random() * 8 + 5;
+                f.style.width = `${size}px`;
+                f.style.height = `${size}px`;
+                f.style.left = `${originX + (Math.random() - 0.5) * 140}px`;
+                f.style.top = `${originY + (Math.random() - 0.5) * 20}px`;
+                f.style.animationDelay = `${i * 0.08}s`;
+                document.body.appendChild(f);
+                setTimeout(() => f.remove(), 2800);
+            }
+        });
+
+        /* =========================================================
+           7. KHỞI TẠO KHI TẢI TRANG
+           ========================================================= */
+        window.onload = function () {
+            resizeCanvas();
+            createParticles();
+            animateStars();
+            renderScene(0);
+            renderAllView();
+
+            hasExternalAudio = Boolean(bgAudio.currentSrc || bgAudio.getAttribute("src") || bgAudio.querySelector("source"));
+            syncAudioPill();
+
+            // Thử tự phát ngay; nếu trình duyệt chặn sẽ tự bật ở cú chạm/cuộn đầu tiên
+            startBackgroundAudio();
+
+            document.addEventListener("pointerdown", handleFirstInteraction, { once: true, passive: true });
+            document.addEventListener("scroll", handleFirstInteraction, { once: true, passive: true });
+            document.addEventListener("keydown", handleFirstInteraction, { once: true, passive: true });
+            unlockListenersAttached = true;
+        };
+    </script>
+</body>
+</html>
